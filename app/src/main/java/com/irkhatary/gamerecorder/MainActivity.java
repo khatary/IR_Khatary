@@ -41,9 +41,10 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public void startRecording(){
             runOnUiThread(()->{
-                if(Build.VERSION.SDK_INT>=23 && checkSelfPermission("android.permission.RECORD_AUDIO")!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+                boolean micEnabled=getSharedPreferences("recorder",MODE_PRIVATE).getBoolean("mic",true);
+                if(micEnabled && Build.VERSION.SDK_INT>=23 && checkSelfPermission("android.permission.RECORD_AUDIO")!=android.content.pm.PackageManager.PERMISSION_GRANTED){
                     requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},4104);
-                    pendingRecord=true; status("اجازه میکروفون را بدهید و دوباره ضبط را بزنید."); return;
+                    pendingRecord=true; status("برای ضبط صدای میکروفون اجازه بدهید؛ یا می‌توانید میکروفون را خاموش کنید."); return;
                 }
                 try{ startActivityForResult(projectionManager.createScreenCaptureIntent(),REQ_CAPTURE); }
                 catch(Exception e){ status("امکان درخواست مجوز ضبط صفحه وجود ندارد: "+e.getMessage()); }
