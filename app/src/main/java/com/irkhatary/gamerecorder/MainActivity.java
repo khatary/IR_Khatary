@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
   @JavascriptInterface public String getVersion(){return "1.1";}
   private void command(String action){startService(new Intent(MainActivity.this,RecorderService.class).setAction(action));}
  }
- @Override protected void onRequestPermissionsResult(int code,String[] p,int[] g){super.onRequestPermissionsResult(code,p,g);if(code==REQ_MIC&&pendingRecord){pendingRecord=false;if(g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED)beginCapturePermission();else status("مجوز میکروفون داده نشد؛ میکروفون را در تنظیمات خاموش کن یا مجوز بده.");}}
+ @Override public void onRequestPermissionsResult(int code,String[] p,int[] g){super.onRequestPermissionsResult(code,p,g);if(code==REQ_MIC&&pendingRecord){pendingRecord=false;if(g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED)beginCapturePermission();else status("مجوز میکروفون داده نشد؛ میکروفون را در تنظیمات خاموش کن یا مجوز بده.");}}
  @Override protected void onActivityResult(int code,int result,Intent data){super.onActivityResult(code,result,data);
   if(code==REQ_CAPTURE){if(result==RESULT_OK&&data!=null){Intent s=new Intent(this,RecorderService.class).setAction(RecorderService.ACTION_START);s.putExtra("resultCode",result);s.putExtra("data",data);try{if(Build.VERSION.SDK_INT>=26)startForegroundService(s);else startService(s);status("درخواست ضبط ارسال شد؛ در حال شروع…");}catch(Exception e){status("شروع سرویس ضبط ناموفق بود: "+e.getMessage());}}else status("مجوز ضبط صفحه لغو شد.");}
   else if(code==REQ_OVERLAY){if(Settings.canDrawOverlays(this)){startService(new Intent(this,RecorderService.class).setAction(RecorderService.ACTION_SHOW_FLOAT));status("توپ شناور فعال شد.");}else status("مجوز نمایش روی برنامه‌های دیگر فعال نشد.");}
