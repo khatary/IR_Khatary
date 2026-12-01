@@ -87,7 +87,7 @@ public class RecorderService extends Service {
             if(p.getBoolean("mic",true)){recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);recorder.setAudioSamplingRate(44100);recorder.setAudioEncodingBitRate(128000);}
             recorder.prepare();
             virtualDisplay=projection.createVirtualDisplay("GameRecorder",width,height,density,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,recorder.getSurface(),null,null);
-            recorder.start(); recording=true; paused=false;
+            recorder.start(); recording=true; paused=false; showFloating();
             ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).notify(NOTIFY_ID,notification("ضبط در حال انجام است"));
             updateFloat();
         }catch(Exception e){cleanup(); stopForeground(true); stopSelf(); android.util.Log.e("GameRecorder","start failed",e);}
