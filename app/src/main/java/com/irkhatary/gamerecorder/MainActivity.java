@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
   });}
   @JavascriptInterface public void setPrefs(String json){try{org.json.JSONObject o=new org.json.JSONObject(json);getSharedPreferences("recorder",MODE_PRIVATE).edit().putInt("fps",o.optInt("fps",30)).putInt("quality",o.optInt("quality",8)).putInt("resolution",o.optInt("resolution",100)).putBoolean("mic",o.optBoolean("mic",true)).apply();}catch(Exception ignored){}}
   @JavascriptInterface public void openVideos(){runOnUiThread(()->{try{Intent i=new Intent(Intent.ACTION_VIEW);i.setDataAndType(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,"video/*");i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);startActivity(Intent.createChooser(i,"ویدیوهای ضبط‌شده"));}catch(Exception e){status("برای دیدن ویدیوها از گالری گوشی استفاده کن.");}});}
-  @JavascriptInterface public String getVersion(){return "1.1";}
+  @JavascriptInterface public String getVersion(){return "1.2";}
   private void command(String action){startService(new Intent(MainActivity.this,RecorderService.class).setAction(action));}
  }
  @Override public void onRequestPermissionsResult(int code,String[] p,int[] g){super.onRequestPermissionsResult(code,p,g);if(code==REQ_MIC&&pendingRecord){pendingRecord=false;if(g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED)beginCapturePermission();else status("مجوز میکروفون داده نشد؛ میکروفون را در تنظیمات خاموش کن یا مجوز بده.");}}
