@@ -15,7 +15,7 @@ public class MainActivity extends Activity {
   super.onCreate(b);getWindow().setStatusBarColor(0xFFF4F6FA);getWindow().setNavigationBarColor(0xFFF4F6FA);
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
   projectionManager=(MediaProjectionManager)getSystemService(MEDIA_PROJECTION_SERVICE);web=new WebView(this);web.setBackgroundColor(0xFFF4F6FA);
-  web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.addJavascriptInterface(new Bridge(),"AndroidApp");setContentView(web);web.loadUrl("file:///android_asset/index.html");
+  web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.addJavascriptInterface(new Bridge(),"AndroidApp");setContentView(web);web.loadUrl("file:///android_asset/index.html");handleStartRecordingIntent();
   statusReceiver=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){status(i.getStringExtra("message"));}};
   IntentFilter f=new IntentFilter(RecorderService.ACTION_STATUS);if(Build.VERSION.SDK_INT>=33)registerReceiver(statusReceiver,f,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(statusReceiver,f);
   if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},4103);
@@ -23,13 +23,21 @@ public class MainActivity extends Activity {
  private void js(String s){if(web!=null)web.post(()->web.evaluateJavascript(s,null));}
  private void status(String s){js("window.onNativeStatus && window.onNativeStatus("+org.json.JSONObject.quote(s)+")");}
  private void beginCapturePermission(){try{startActivityForResult(projectionManager.createScreenCaptureIntent(),REQ_CAPTURE);}catch(Exception e){status("خطا در درخواست ضبط صفحه: "+e.getMessage());}}
+ private void requestRecording(){
+  boolean mic=getSharedPreferences("recorder",MODE_PRIVATE).getBoolean("mic",true);
+  if(mic&&Build.VERSION.SDK_INT>=23&&checkSelfPermission("android.permission.RECORD_AUDIO")!=PackageManager.PERMISSION_GRANTED){
+   pendingRecord=true;requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},REQ_MIC);status("برای ضبط صدای میکروفون، اجازه میکروفون را فعال کن.");return;
+  }beginCapturePermission();
+ }
+ private void handleStartRecordingIntent(){
+  if(getIntent()!=null&&getIntent().getBooleanExtra("start_recording",false)){
+   getIntent().removeExtra("start_recording");
+   new Handler(Looper.getMainLooper()).postDelayed(()->requestRecording(),500);
+  }
+ }
+ @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);handleStartRecordingIntent();}
  private class Bridge {
-  @JavascriptInterface public void startRecording(){runOnUiThread(()->{
-   boolean mic=getSharedPreferences("recorder",MODE_PRIVATE).getBoolean("mic",true);
-   if(mic&&Build.VERSION.SDK_INT>=23&&checkSelfPermission("android.permission.RECORD_AUDIO")!=PackageManager.PERMISSION_GRANTED){
-    pendingRecord=true;requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},REQ_MIC);status("برای ضبط صدای میکروفون، اجازه میکروفون را فعال کن.");return;
-   }beginCapturePermission();
-  });}
+  @JavascriptInterface public void startRecording(){runOnUiThread(()->requestRecording());}
   @JavascriptInterface public void pauseRecording(){command(RecorderService.ACTION_PAUSE);}
   @JavascriptInterface public void resumeRecording(){command(RecorderService.ACTION_RESUME);}
   @JavascriptInterface public void stopRecording(){command(RecorderService.ACTION_STOP);}

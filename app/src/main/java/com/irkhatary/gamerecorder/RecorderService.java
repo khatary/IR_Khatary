@@ -84,7 +84,7 @@ public class RecorderService extends Service {
   int d=(int)(56*getResources().getDisplayMetrics().density);root.addView(bubble,new LinearLayout.LayoutParams(d,d));
   LinearLayout controls=new LinearLayout(this);controls.setOrientation(LinearLayout.VERTICAL);controls.setPadding(10,8,10,8);controls.setBackgroundColor(0xEE151A2B);controls.setVisibility(View.GONE);
   TextView brand=new TextView(this);brand.setText("IR_Khatary • REC");brand.setTextColor(0xFFFFFFFF);brand.setTextSize(12);controls.addView(brand);
-  Button toggle=new Button(this);toggle.setText(recording?(paused?"ادامه ضبط":"مکث ضبط"):"ضبط از داخل برنامه را شروع کن");toggle.setOnClickListener(v->{if(recording){if(paused)resume();else pause();}else sendStatus("برای شروع، به برنامه برگرد و دکمه ضبط را بزن.");});controls.addView(toggle);
+  Button toggle=new Button(this);toggle.setText(recording?(paused?"ادامه ضبط":"مکث ضبط"):"ضبط از داخل برنامه را شروع کن");toggle.setOnClickListener(v->{if(recording){if(paused)resume();else pause();}else{Intent launch=getPackageManager().getLaunchIntentForPackage(getPackageName());if(launch!=null){launch.putExtra("start_recording",true);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);startActivity(launch);}}});controls.addView(toggle);
   Button stop=new Button(this);stop.setText("توقف ضبط");stop.setOnClickListener(v->stopRecording());controls.addView(stop);
   root.addView(controls,new LinearLayout.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT));
   bubble.setOnClickListener(v->controls.setVisibility(controls.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));
