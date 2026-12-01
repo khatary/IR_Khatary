@@ -57,7 +57,7 @@ public class RecorderService extends Service {
     private void begin(Intent intent){
         if(recording) return;
         try{
-            startForeground(NOTIFY_ID,notification("در حال آماده‌سازی ضبط"));
+            if(Build.VERSION.SDK_INT>=29) startForeground(NOTIFY_ID,notification("در حال آماده‌سازی ضبط"),ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION|ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); else startForeground(NOTIFY_ID,notification("در حال آماده‌سازی ضبط"));
             int result=intent.getIntExtra("resultCode",Activity.RESULT_CANCELED);
             Intent data;
             if(Build.VERSION.SDK_INT>=33) data=intent.getParcelableExtra("data",Intent.class); else data=(Intent)intent.getParcelableExtra("data");
