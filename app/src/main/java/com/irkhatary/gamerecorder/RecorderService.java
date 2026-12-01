@@ -116,20 +116,19 @@ public class RecorderService extends Service {
     }
     private void showFloating(){
         if(!android.provider.Settings.canDrawOverlays(this) || floatPanel!=null) return;
-        android.widget.FrameLayout root=new android.widget.FrameLayout(this);
+        LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView bubble=new TextView(this);
         bubble.setText("●"); bubble.setTextColor(0xFFFFFFFF); bubble.setTextSize(25); bubble.setGravity(Gravity.CENTER);
         bubble.setBackground(new android.graphics.drawable.GradientDrawable(){ {setColor(0xFF6657F5);setShape(android.graphics.drawable.GradientDrawable.OVAL);setStroke(3,0xFFFFFFFF);} });
         int d=(int)(56*getResources().getDisplayMetrics().density);
-        android.widget.FrameLayout.LayoutParams bp=new android.widget.FrameLayout.LayoutParams(d,d,Gravity.CENTER);
+        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(d,d);
         root.addView(bubble,bp);
         LinearLayout controls=new LinearLayout(this); controls.setOrientation(LinearLayout.VERTICAL); controls.setPadding(10,8,10,8); controls.setBackgroundColor(0xEE151A2B); controls.setVisibility(View.GONE);
         TextView brand=new TextView(this); brand.setText("IR_Khatary • REC"); brand.setTextColor(0xFFFFFFFF); brand.setTextSize(12); controls.addView(brand);
         Button toggle=new Button(this); toggle.setText(recording?(paused?"ادامه ضبط":"مکث ضبط"):"ابتدا از برنامه ضبط را شروع کنید");
         toggle.setOnClickListener(v->{if(recording){if(paused)resume();else pause();}else {Intent launch=getPackageManager().getLaunchIntentForPackage(getPackageName());if(launch!=null){launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);startActivity(launch);}}}); controls.addView(toggle);
         Button stop=new Button(this); stop.setText("توقف ضبط"); stop.setOnClickListener(v->stopRecording()); controls.addView(stop);
-        android.widget.FrameLayout.LayoutParams cp=new android.widget.FrameLayout.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT,Gravity.CENTER);
-        root.addView(controls,cp);
+        root.addView(controls,new LinearLayout.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT));
         bubble.setOnClickListener(v->{controls.setVisibility(controls.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);});
         bubble.setOnTouchListener(new View.OnTouchListener(){
             float downX,downY; int startX,startY;
@@ -139,7 +138,7 @@ public class RecorderService extends Service {
                 return false;
             }
         });
-        WindowManager.LayoutParams lp=new WindowManager.LayoutParams(d,d,Build.VERSION.SDK_INT>=26?WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY:WindowManager.LayoutParams.TYPE_PHONE,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);
+        WindowManager.LayoutParams lp=new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT,Build.VERSION.SDK_INT>=26?WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY:WindowManager.LayoutParams.TYPE_PHONE,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);
         lp.gravity=Gravity.TOP|Gravity.RIGHT; lp.x=16; lp.y=180;
         try{wm.addView(root,lp);floatPanel=root;}catch(Exception e){android.util.Log.e("GameRecorder","overlay",e);}
     }
