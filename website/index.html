@@ -40,4 +40,13 @@ footer{border-top:1px solid #ffffff16;padding:28px 0 40px;color:var(--muted);fon
 <script>
 let english=false;const btn=document.getElementById('lang');btn.addEventListener('click',()=>{english=!english;document.documentElement.lang=english?'en':'fa';document.documentElement.dir=english?'ltr':'rtl';document.querySelectorAll('[data-fa]').forEach(el=>{el.innerHTML=english?el.dataset.en:el.dataset.fa});btn.textContent=english?'FA / EN':'EN / FA'});document.getElementById('year').textContent=new Date().getFullYear();
 </script>
+<script>
+(()=>{try{
+ const key='irkhatary_site_visitor_v1';
+ let id=localStorage.getItem(key);
+ if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(key,id);}
+ const payload={page:location.pathname,referrer:document.referrer||'',visitor_id:id};
+ fetch('https://ir-khatary-analytics.samibamry93.workers.dev/api/v1/site-view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true,mode:'cors'}).catch(()=>{});
+}catch(e){} })();
+</script>
 </body></html>
